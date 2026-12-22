@@ -56,10 +56,26 @@ const crop = k => CROPS[k] ? t(CROPS[k][0], CROPS[k][1]) : esc(k);
 const unit = k => CROPS[k] ? CROPS[k][2] : "kg";
 
 // ---------- Login ----------
-function login(create) {
-  const email = $("email").value.trim(), pass = $("pass").value;
-  (create ? auth.createUserWithEmailAndPassword(email, pass)
-          : auth.signInWithEmailAndPassword(email, pass)).catch(fail);
+// ---------- Login ----------
+async function login(create) {
+  const email = $("email").value.trim();
+  const pass = $("pass").value;
+
+  if (!email || !pass) {
+    return alert("Please enter email and password");
+  }
+
+  try {
+    if (create) {
+      await auth.createUserWithEmailAndPassword(email, pass);
+      alert("Account created successfully!");
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+  } catch (e) {
+    alert("Login Error: " + e.message);
+    console.error(e);
+  }
 }
 
 auth.onAuthStateChanged(user => {
