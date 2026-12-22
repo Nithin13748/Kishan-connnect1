@@ -50,7 +50,48 @@ const CROPS = {
   onion: ["🧅 Onion", "🧅 ಈರುಳ್ಳಿ", "kg"],
   banana: ["🍌 Banana", "🍌 ಬಾಳೆಹಣ್ಣು", "dozen"],
   milk: ["🥛 Milk", "🥛 ಹಾಲು", "L"],
-  ragi: ["🌾 Ragi", "🌾 ರಾಗಿ", "kg"]
+  ragi: ["🌾 Ragi", "🌾 ರಾಗಿ", "kg"],
+
+  // Vegetables
+  potato: ["🥔 Potato", "🥔 ಆಲೂಗಡ್ಡೆ", "kg"],
+  brinjal: ["🍆 Brinjal", "🍆 ಬದನೆಕಾಯಿ", "kg"],
+  okra: ["🥬 Lady's finger", "🥬 ಬೆಂಡೆಕಾಯಿ", "kg"],
+  chilli: ["🌶️ Green chilli", "🌶️ ಹಸಿ ಮೆಣಸಿನಕಾಯಿ", "kg"],
+  carrot: ["🥕 Carrot", "🥕 ಕ್ಯಾರೆಟ್", "kg"],
+  beans: ["🫛 Beans", "🫛 ಹುರುಳಿಕಾಯಿ", "kg"],
+  peas: ["🫛 Green peas", "🫛 ಹಸಿ ಬಟಾಣಿ", "kg"],
+  cabbage: ["🥬 Cabbage", "🥬 ಎಲೆಕೋಸು", "kg"],
+  cauliflower: ["🥦 Cauliflower", "🥦 ಹೂಕೋಸು", "kg"],
+  capsicum: ["🫑 Capsicum", "🫑 ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ", "kg"],
+  cucumber: ["🥒 Cucumber", "🥒 ಸೌತೆಕಾಯಿ", "kg"],
+  beetroot: ["🥗 Beetroot", "🥗 ಬೀಟ್‌ರೂಟ್", "kg"],
+  radish: ["🥗 Radish", "🥗 ಮೂಲಂಗಿ", "kg"],
+  pumpkin: ["🎃 Pumpkin", "🎃 ಕುಂಬಳಕಾಯಿ", "kg"],
+  bottlegourd: ["🥒 Bottle gourd", "🥒 ಸೋರೆಕಾಯಿ", "kg"],
+  ridgegourd: ["🥒 Ridge gourd", "🥒 ಹೀರೆಕಾಯಿ", "kg"],
+  bittergourd: ["🥒 Bitter gourd", "🥒 ಹಾಗಲಕಾಯಿ", "kg"],
+  drumstick: ["🌿 Drumstick", "🌿 ನುಗ್ಗೆಕಾಯಿ", "kg"],
+  garlic: ["🧄 Garlic", "🧄 ಬೆಳ್ಳುಳ್ಳಿ", "kg"],
+  ginger: ["🫚 Ginger", "🫚 ಶುಂಠಿ", "kg"],
+  spinach: ["🥬 Palak", "🥬 ಪಾಲಕ್", "bunch"],
+  methi: ["🌿 Methi", "🌿 ಮೆಂತ್ಯ ಸೊಪ್ಪು", "bunch"],
+  coriander: ["🌿 Coriander", "🌿 ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು", "bunch"],
+  curryleaves: ["🌿 Curry leaves", "🌿 ಕರಿಬೇವು", "bunch"],
+
+  // Grains, pulses and groundnut
+  rice: ["🍚 Rice", "🍚 ಅಕ್ಕಿ", "kg"],
+  paddy: ["🌾 Paddy", "🌾 ಭತ್ತ", "kg"],
+  wheat: ["🌾 Wheat", "🌾 ಗೋಧಿ", "kg"],
+  jowar: ["🌾 Jowar", "🌾 ಜೋಳ", "kg"],
+  bajra: ["🌾 Bajra", "🌾 ಸಜ್ಜೆ", "kg"],
+  maize: ["🌽 Maize", "🌽 ಮೆಕ್ಕೆಜೋಳ", "kg"],
+  navane: ["🌾 Foxtail millet", "🌾 ನವಣೆ", "kg"],
+  toor: ["🫘 Toor dal", "🫘 ತೊಗರಿ ಬೇಳೆ", "kg"],
+  moong: ["🫘 Green gram", "🫘 ಹೆಸರು ಕಾಳು", "kg"],
+  chana: ["🫘 Bengal gram", "🫘 ಕಡಲೆ ಕಾಳು", "kg"],
+  urad: ["🫘 Urad dal", "🫘 ಉದ್ದಿನ ಬೇಳೆ", "kg"],
+  horsegram: ["🫘 Horse gram", "🫘 ಹುರುಳಿ ಕಾಳು", "kg"],
+  groundnut: ["🥜 Groundnut", "🥜 ಕಡಲೆಕಾಯಿ", "kg"]
 };
 const crop = k => CROPS[k] ? t(CROPS[k][0], CROPS[k][1]) : esc(k);
 const unit = k => CROPS[k] ? CROPS[k][2] : "kg";
