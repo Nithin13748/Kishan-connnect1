@@ -51,8 +51,6 @@ const CROPS = {
   banana: ["🍌 Banana", "🍌 ಬಾಳೆಹಣ್ಣು", "dozen"],
   milk: ["🥛 Milk", "🥛 ಹಾಲು", "L"],
   ragi: ["🌾 Ragi", "🌾 ರಾಗಿ", "kg"],
-
-  // Vegetables
   potato: ["🥔 Potato", "🥔 ಆಲೂಗಡ್ಡೆ", "kg"],
   brinjal: ["🍆 Brinjal", "🍆 ಬದನೆಕಾಯಿ", "kg"],
   okra: ["🥬 Lady's finger", "🥬 ಬೆಂಡೆಕಾಯಿ", "kg"],
@@ -77,8 +75,6 @@ const CROPS = {
   methi: ["🌿 Methi", "🌿 ಮೆಂತ್ಯ ಸೊಪ್ಪು", "bunch"],
   coriander: ["🌿 Coriander", "🌿 ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು", "bunch"],
   curryleaves: ["🌿 Curry leaves", "🌿 ಕರಿಬೇವು", "bunch"],
-
-  // Grains, pulses and groundnut
   rice: ["🍚 Rice", "🍚 ಅಕ್ಕಿ", "kg"],
   paddy: ["🌾 Paddy", "🌾 ಭತ್ತ", "kg"],
   wheat: ["🌾 Wheat", "🌾 ಗೋಧಿ", "kg"],
@@ -95,17 +91,15 @@ const CROPS = {
 };
 const crop = k => CROPS[k] ? t(CROPS[k][0], CROPS[k][1]) : esc(k);
 const unit = k => CROPS[k] ? CROPS[k][2] : "kg";
+const validPhone = m => /^[6-9]\d{9}$/.test(m);
+const contact = m => validPhone(m)
+  ? `<a href="tel:+91${m}">📞 ${t("Call", "ಕರೆ")}</a> · <a href="https://wa.me/91${m}" target="_blank" rel="noopener">💬 WhatsApp</a>`
+  : "";
 
-// ---------- Login ----------
 // ---------- Login ----------
 async function login(create) {
-  const email = $("email").value.trim();
-  const pass = $("pass").value;
-
-  if (!email || !pass) {
-    return alert("Please enter email and password");
-  }
-
+  const email = $("email").value.trim(), pass = $("pass").value;
+  if (!email || !pass) return alert("Please enter email and password");
   try {
     if (create) {
       await auth.createUserWithEmailAndPassword(email, pass);
@@ -157,6 +151,7 @@ function render() {
   if (role === "customer") {
     $("app").innerHTML = `<div id="shop"></div><div class="box">
       <input id="cn" placeholder="${t("Your name", "ನಿಮ್ಮ ಹೆಸರು")}">
+      <input id="cm" type="tel" maxlength="10" placeholder="${t("Mobile number", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ")}">
       <input id="ca" placeholder="${t("Address", "ವಿಳಾಸ")}">
       <button class="g" id="place" onclick="placeOrder()"></button></div>`;
     return shop();
@@ -172,6 +167,7 @@ function farmer() {
   $("app").innerHTML = `<div class="box">
     <input id="fn" placeholder="${t("Name", "ಹೆಸರು")}">
     <input id="fv" placeholder="${t("Village", "ಹಳ್ಳಿ")}">
+    <input id="fm" type="tel" maxlength="10" placeholder="${t("Mobile number", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ")}">
     <select id="fk">${options}</select>
     <input id="fq" type="number" min="1" placeholder="${t("Quantity", "ಪ್ರಮಾಣ")}">
     <input id="fp" type="number" min="1" placeholder="${t("Price ₹", "ಬೆಲೆ ₹")}">
@@ -187,15 +183,21 @@ function lists() {
   $("mine").innerHTML = Object.entries(products).filter(([, p]) => p.u === me).map(([id, p]) =>
     `<div class="box row"><span>${crop(p.k)} · ${esc(p.q)} ${unit(p.k)} · ₹${esc(p.p)}</span>
      <button onclick="removeProduct('${esc(id)}')">✕</button></div>`).join("") || "—";
-  $("orders").innerHTML = Object.values(orders).reverse().map(o =>
-    `<div class="box"><b>${esc(o.n)} · ₹${esc(o.t)}</b>${esc(o.a)}<br>
-     ${Object.values(o.items || {}).map(i => `${crop(i.k)} × ${esc(i.n)}`).join(", ")}</div>`).join("") || "—";
+  // Each farmer sees only orders for their own products
+  $("orders").innerHTML = Object.values(orders).reverse().map(o => {
+    const own = Object.values(o.items || {}).filter(i => i.u === me);
+    if (!own.length) return "";
+    return `<div class="box"><b>${esc(o.n)} · ₹${own.reduce((sum, i) => sum + i.n * i.p, 0)}</b>
+      ${esc(o.a)}<br>${own.map(i => `${crop(i.k)} × ${esc(i.n)}`).join(", ")}
+      <div>${contact(o.m)}</div></div>`;
+  }).join("") || "—";
 }
 
 function addProduct() {
   const f = $("fn").value.trim(), q = +$("fq").value, p = +$("fp").value;
-  if (!f || q <= 0 || p <= 0) return alert("Fill name, quantity and price");
-  productsRef.push({ u: auth.currentUser.uid, f, v: $("fv").value.trim(), k: $("fk").value, q, p })
+  const m = $("fm").value.trim();
+  if (!f || q <= 0 || p <= 0 || !validPhone(m)) return alert("Fill name, 10-digit mobile number, quantity and price");
+  productsRef.push({ u: auth.currentUser.uid, f, v: $("fv").value.trim(), k: $("fk").value, q, p, m })
     .then(() => { alert("Saved to Firebase ✓"); $("fq").value = $("fp").value = ""; })
     .catch(fail);
 }
@@ -214,7 +216,7 @@ function total() {
 function shop() {
   if (!$("shop")) return;
   $("shop").innerHTML = Object.entries(products).filter(([, p]) => p.q > 0).map(([id, p]) =>
-    `<div class="box row"><span><b>${crop(p.k)}</b><br>${esc(p.f)}, ${esc(p.v)} · ${esc(p.q)} ${unit(p.k)} · ₹${esc(p.p)}</span>
+    `<div class="box row"><span><b>${crop(p.k)}</b><br>${esc(p.f)}, ${esc(p.v)} · ${esc(p.q)} ${unit(p.k)} · ₹${esc(p.p)}<br>${contact(p.m)}</span>
      <span><button onclick="change('${esc(id)}',-1)">−</button> ${cart[id] || 0}
      <button onclick="change('${esc(id)}',1)">+</button></span></div>`).join("") ||
     `<p>${t("No products yet", "ಉತ್ಪನ್ನಗಳಿಲ್ಲ")}</p>`;
@@ -224,7 +226,8 @@ function shop() {
 async function placeOrder() {
   const n = $("cn").value.trim(), a = $("ca").value.trim();
   const chosen = Object.entries(cart).filter(([id, c]) => c > 0 && products[id]);
-  if (!n || !a || !chosen.length) return alert("Choose items and enter name and address");
+  const m = $("cm").value.trim();
+  if (!n || !a || !validPhone(m) || !chosen.length) return alert("Choose items and enter name, 10-digit mobile number and address");
   $("place").disabled = true;
   try {
     const items = [];
@@ -235,12 +238,12 @@ async function placeOrder() {
       const result = await productsRef.child(id + "/q").transaction(q =>
         q === null ? q : q >= count ? q - count : undefined);
       if (result.committed && result.snapshot.val() !== null) {
-        items.push({ k: p.k, n: count, f: p.f });
+        items.push({ k: p.k, n: count, f: p.f, u: p.u, p: p.p });
         sum += count * p.p;
       }
     }
     if (!items.length) throw new Error("Sorry, out of stock");
-    await ordersRef.push({ n, a, t: sum, items, time: firebase.database.ServerValue.TIMESTAMP });
+    await ordersRef.push({ n, a, m, t: sum, items, time: firebase.database.ServerValue.TIMESTAMP });
     cart = {};
     alert("Order placed ✓ ₹" + sum);
   } catch (e) {
